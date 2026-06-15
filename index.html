@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Life Change — система привычек. Начните один или с другом</title>
+<meta name="description" content="Трекер привычек, который работает и одному, и вдвоём. Свои привычки, серии, прогресс. А когда захотите — позовёте друга и появится то, чего нет в одиночку: его прогресс в реальном времени." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14110E; --bg-elevated:#1A1612; --surface:#1E1A16; --surface-2:#2A241E;
+  --surface-hover:#322A23; --border:#38312A; --border-soft:#2A241E;
+  --text:#F2EBDF; --text-muted:#A99E8C; --text-faint:#6E6555; --text-disabled:#4A4239;
+  --green:#7FA86B; --green-soft:rgba(127,168,107,.15); --green-glow:rgba(127,168,107,.35);
+  --warn:#D9A441; --rest:#5E7C8C;
+  --m1:#E0A458; --m2:#7FA86B; --m3:#8AA7C9; --m4:#C98499; --m5:#A89BC6; --m6:#C98A3E;
+  --display:'Bricolage Grotesque',serif; --body:'Onest',system-ui,sans-serif;
+  --maxw:1080px;
+  --pad-x:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth; overflow-x:hidden}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--body);
+  line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 70% -10%, rgba(224,164,88,.07), transparent 60%);
+}
+.wrap{max-width:var(--maxw); margin:0 auto;
+  padding-left:max(var(--pad-x), env(safe-area-inset-left));
+  padding-right:max(var(--pad-x), env(safe-area-inset-right))}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.08; letter-spacing:-.01em}
+.eyebrow{font-family:var(--body); font-size:12px; font-weight:600; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--warn)}
+a{color:inherit; text-decoration:none}
+
+/* reveal on scroll */
+.reveal{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.32,.72,0,1), transform .7s cubic-bezier(.32,.72,0,1)}
+.reveal.in{opacity:1; transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+.no-io .reveal{opacity:1; transform:none; transition:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+  .pulse{animation:none !important}
+}
+
+/* nav */
+nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(16px);
+  background:rgba(20,17,14,.72); border-bottom:1px solid var(--border-soft)}
+.nav-in{max-width:var(--maxw); margin:0 auto;
+  padding-top:14px; padding-bottom:14px;
+  padding-left:max(var(--pad-x), env(safe-area-inset-left));
+  padding-right:max(var(--pad-x), env(safe-area-inset-right));
+  display:flex; align-items:center; justify-content:space-between; gap:14px}
+.brand{font-family:var(--display); font-weight:700; font-size:18px; letter-spacing:-.02em; display:flex; align-items:center; gap:9px; min-width:0}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--m1);box-shadow:0 0 0 4px rgba(224,164,88,.18); flex:none}
+.nav-links{display:flex; gap:28px; font-size:14px; color:var(--text-muted)}
+.nav-links a:hover{color:var(--text)}
+@media(max-width:720px){.nav-links{display:none}}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:var(--body); font-weight:600;
+  font-size:15px; padding:12px 20px; border-radius:14px; cursor:pointer; border:none;
+  min-height:44px;
+  transition:transform .12s, background .2s, box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--m1); color:#1a140b; box-shadow:0 8px 24px rgba(224,164,88,.22)}
+.btn-primary:hover{background:#ecb368}
+.btn-ghost{background:var(--surface-2); color:var(--text); border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface-hover)}
+.nav-in .btn{font-size:14px; padding:10px 16px}
+@media(max-width:360px){.nav-in .btn{font-size:13px; padding:10px 12px}}
+
+/* hero */
+header{padding:84px 0 64px; position:relative}
+.hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr; gap:44px}}
+.hero h1{font-size:clamp(34px,5.5vw,68px); margin:18px 0 22px; font-weight:700}
+.hero h1 em{font-style:normal; color:var(--m1)}
+.hero p.lead{font-size:clamp(16px,1.6vw,18px); color:var(--text-muted); max-width:32em; margin-bottom:18px}
+.hero p.lead-sub{font-size:15px; color:var(--text); max-width:32em; margin-bottom:30px; font-weight:500}
+.hero p.lead-sub strong{color:var(--m1)}
+.hero-cta{display:flex; gap:14px; flex-wrap:wrap; align-items:center}
+.hero-cta .btn{flex:1 1 auto; min-width:0}
+@media(min-width:520px){.hero-cta .btn{flex:0 0 auto; min-width:max-content}}
+.hero-note{font-size:13px; color:var(--text-faint); margin-top:16px}
+
+/* phone mock */
+.phone{width:300px; max-width:100%; margin:0 auto; background:var(--bg-elevated);
+  border:1px solid var(--border); border-radius:34px; padding:18px 16px 22px;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 30px 70px rgba(0,0,0,.45)}
+.phone-top{display:flex; justify-content:space-between; align-items:center; padding:2px 4px 16px;
+  font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-faint); font-weight:600}
+.cols{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.col-head{display:flex; align-items:center; gap:7px; margin-bottom:10px}
+.col-head .em{font-size:18px}
+.col-head .nm{font-family:var(--display); font-weight:600; font-size:15px}
+.col-head .streak{margin-left:auto; font-size:11px; color:var(--text-muted)}
+.hcard{background:var(--surface); border:1px solid var(--border-soft); border-radius:16px;
+  padding:12px; margin-bottom:9px; position:relative; overflow:hidden}
+.hcard .lab{font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-muted); margin-bottom:6px}
+.hcard .num{font-family:var(--display); font-weight:700; font-size:26px}
+.hcard .meta{font-size:11px; color:var(--text-faint); margin-top:2px}
+.hcard.done{background:var(--green-soft)}
+.hcard.done::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--green)}
+.hcard.wait .num{color:var(--text-faint)}
+.heat{display:flex; gap:3px; margin-top:9px}
+.heat i{width:11px;height:11px;border-radius:3px;background:var(--surface-2);display:inline-block}
+.heat i.p{background:rgba(127,168,107,.45)} .heat i.f{background:var(--green)}
+.pulse{box-shadow:0 0 0 2px var(--green-glow); animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(127,168,107,0)}25%{box-shadow:0 0 0 2px var(--green-glow)}}
+
+/* trust strip */
+.strip{border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);
+  padding:26px 0; margin-top:30px}
+.strip-in{display:flex; gap:30px 40px; justify-content:center; flex-wrap:wrap; color:var(--text-muted); font-size:14px; text-align:center}
+.strip-in b{font-family:var(--display); color:var(--text); font-weight:600}
+
+/* generic section */
+section{padding:88px 0}
+.sec-head{max-width:40em; margin-bottom:48px}
+.sec-head h2{font-size:clamp(26px,4vw,42px); margin:14px 0 16px}
+.sec-head p{color:var(--text-muted); font-size:clamp(15px,1.5vw,17px)}
+
+/* CHOICE: соло vs вдвоём — НОВЫЙ блок, равные карточки */
+.choice{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media(max-width:760px){.choice{grid-template-columns:1fr}}
+.choice-card{background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:30px 26px; display:flex; flex-direction:column}
+.choice-card .badge{font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  display:inline-block; padding:5px 10px; border-radius:8px; margin-bottom:16px; align-self:flex-start}
+.choice-card.solo .badge{color:var(--m3); background:rgba(138,167,201,.12); border:1px solid rgba(138,167,201,.3)}
+.choice-card.duo .badge{color:var(--m1); background:rgba(224,164,88,.12); border:1px solid rgba(224,164,88,.3)}
+.choice-card h3{font-size:clamp(20px,2.2vw,24px); margin-bottom:6px}
+.choice-card .sub{color:var(--text-muted); font-size:14px; margin-bottom:18px}
+.choice-card ul{list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:18px; flex:1}
+.choice-card li{display:flex; gap:11px; color:var(--text); font-size:14.5px; line-height:1.55}
+.choice-card li .mk{flex:none; width:18px; height:18px; border-radius:5px; display:grid; place-items:center; font-size:11px; margin-top:2px}
+.choice-card.solo li .mk{background:rgba(138,167,201,.16); color:var(--m3)}
+.choice-card.duo li .mk{background:rgba(224,164,88,.16); color:var(--m1)}
+.choice-card .foot{font-size:13px; color:var(--text-faint); margin-top:auto; padding-top:14px; border-top:1px solid var(--border-soft)}
+
+/* problem -> shift */
+.shift{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media(max-width:760px){.shift{grid-template-columns:1fr}}
+.shift-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:20px; padding:28px}
+.shift-card .tag{font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; margin-bottom:14px}
+.shift-card.alone .tag{color:var(--text-faint)}
+.shift-card.together .tag{color:var(--m1)}
+.shift-card h3{font-size:21px; margin-bottom:14px}
+.shift-card ul{list-style:none; display:flex; flex-direction:column; gap:11px}
+.shift-card li{display:flex; gap:11px; color:var(--text-muted); font-size:15px; line-height:1.5}
+.shift-card li .mk{flex:none; width:20px; height:20px; border-radius:6px; display:grid; place-items:center; font-size:12px; margin-top:1px}
+.alone .mk{background:var(--surface-2); color:var(--text-faint)}
+.together .mk{background:var(--green-soft); color:var(--green)}
+
+/* features grid */
+.feat{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+@media(max-width:860px){.feat{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.feat{grid-template-columns:1fr}}
+.fcard{background:var(--surface); border:1px solid var(--border-soft); border-radius:20px; padding:26px;
+  transition:transform .25s, border-color .25s}
+.fcard:hover{transform:translateY(-4px); border-color:var(--border)}
+.fcard .ic{width:42px;height:42px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;margin-bottom:18px}
+.fcard .ic svg{width:22px;height:22px;stroke:var(--m1);fill:none;stroke-width:1.8}
+.fcard h3{font-size:18px; margin-bottom:9px}
+.fcard p{color:var(--text-muted); font-size:14.5px}
+.soon{display:inline-block; margin-left:8px; font-size:10px; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--warn); background:rgba(217,164,65,.12);
+  border:1px solid rgba(217,164,65,.3); padding:2px 7px; border-radius:6px; vertical-align:middle}
+.with-friend{display:inline-block; margin-left:8px; font-size:10px; font-weight:600; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--m3); background:rgba(138,167,201,.12);
+  border:1px solid rgba(138,167,201,.3); padding:2px 7px; border-radius:6px; vertical-align:middle}
+
+/* wheel section */
+.wheel-grid{display:grid; grid-template-columns:.9fr 1.1fr; gap:56px; align-items:center}
+@media(max-width:860px){.wheel-grid{grid-template-columns:1fr; gap:40px}}
+.wheel-wrap{display:grid; place-items:center; min-width:0}
+#wheel{width:100%; max-width:380px; height:auto}
+.wheel-seg{cursor:pointer; transition:opacity .25s}
+.wheel-svg:hover .wheel-seg{opacity:.4}
+.wheel-svg .wheel-seg:hover{opacity:1}
+.wheel-label{font-size:16px; font-weight:600}
+.wheel-copy h3{font-size:clamp(22px,3vw,34px); margin-bottom:16px}
+.wheel-copy p{color:var(--text-muted); font-size:16px; margin-bottom:18px}
+.wheel-tags{display:flex; flex-wrap:wrap; gap:9px}
+.wheel-tags span{font-size:13px; padding:7px 13px; border-radius:11px; border:1px solid var(--border);
+  background:var(--surface); color:var(--text-muted); cursor:default; transition:.2s}
+.wheel-tags span.active{border-color:var(--m1); color:var(--text); background:var(--surface-2)}
+.wheel-hint{font-size:12px; color:var(--text-faint); margin-top:-6px; margin-bottom:14px}
+
+/* steps */
+.steps{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.steps{grid-template-columns:1fr}}
+.step{position:relative; padding-top:18px}
+.step .n{font-family:var(--display); font-weight:700; font-size:13px; color:var(--m1);
+  border:1px solid var(--border); border-radius:9px; width:34px;height:34px; display:grid; place-items:center; margin-bottom:16px}
+.step.optional .n{color:var(--m3); border-color:rgba(138,167,201,.4)}
+.step .opt{font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--m3); margin-left:8px}
+.step h3{font-size:17px; margin-bottom:8px}
+.step p{color:var(--text-muted); font-size:14px}
+
+/* habit library preview */
+.libcard{background:var(--surface); border:1px solid var(--border-soft); border-radius:20px; padding:8px; overflow:hidden}
+.lib-row{display:flex; align-items:center; gap:14px; padding:16px; border-radius:14px; transition:background .2s}
+.lib-row:hover{background:var(--surface-2)}
+.lib-row + .lib-row{border-top:1px solid var(--border-soft)}
+.lib-row .em{font-size:24px; flex:none; width:44px;height:44px; display:grid; place-items:center; background:var(--surface-2); border-radius:12px}
+.lib-row .body{flex:1; min-width:0}
+.lib-row .body b{font-family:var(--display); font-weight:600; font-size:16px}
+.lib-row .body p{color:var(--text-muted); font-size:13.5px; margin-top:2px}
+.lib-row .sph{flex:none; font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em}
+@media(max-width:520px){.lib-row .sph{display:none}}
+
+/* quotes */
+.quotes{display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px}
+@media(max-width:820px){.quotes{grid-template-columns:1fr}}
+.q{background:var(--surface); border:1px solid var(--border-soft); border-radius:20px; padding:26px}
+.q p{font-size:15.5px; color:var(--text); line-height:1.6}
+.q .who{margin-top:18px; display:flex; align-items:center; gap:11px}
+.q .av{width:34px;height:34px;border-radius:50%; flex:none; display:grid; place-items:center; font-family:var(--display); font-weight:600; font-size:14px; color:#1a140b}
+.q .who div{font-size:13px}
+.q .who .nm{color:var(--text); font-weight:600}
+.q .who .rl{color:var(--text-faint)}
+
+/* faq */
+.faq-item{border-bottom:1px solid var(--border-soft)}
+.faq-q{width:100%; text-align:left; background:none; border:none; color:var(--text); cursor:pointer;
+  font-family:var(--display); font-weight:600; font-size:clamp(15px,2vw,18px); padding:22px 0; display:flex; justify-content:space-between; gap:16px; align-items:center; min-height:44px}
+.faq-q .pm{color:var(--m1); font-size:22px; flex:none; transition:transform .25s; font-family:var(--body)}
+.faq-a{max-height:0; overflow:hidden; transition:max-height .3s ease}
+.faq-a p{color:var(--text-muted); font-size:15px; padding-bottom:22px; max-width:54em}
+.faq-item.open .faq-q .pm{transform:rotate(45deg)}
+
+/* final cta */
+.final{background:linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+  border:1px solid var(--border); border-radius:28px; padding:64px 28px; text-align:center; position:relative; overflow:hidden}
+.final::before{content:""; position:absolute; inset:0; background:radial-gradient(600px 280px at 50% -20%, rgba(224,164,88,.14), transparent 70%); pointer-events:none}
+.final h2{font-size:clamp(24px,4.5vw,46px); margin-bottom:18px; position:relative}
+.final p{color:var(--text-muted); font-size:clamp(15px,1.6vw,17px); max-width:36em; margin:0 auto 30px; position:relative}
+.final .hero-cta{justify-content:center; position:relative}
+
+footer{padding:48px 0 60px; border-top:1px solid var(--border-soft); color:var(--text-faint); font-size:13px}
+.foot-in{display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; align-items:center}
+
+/* modal */
+.overlay{position:fixed; inset:0; background:rgba(10,8,6,.7); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center; z-index:100;
+  padding:max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))}
+.overlay.show{display:flex}
+.modal{background:var(--bg-elevated); border:1px solid var(--border); border-radius:24px;
+  padding:34px 28px; max-width:420px; width:100%; box-shadow:0 30px 80px rgba(0,0,0,.5);
+  transform:translateY(14px); opacity:0; transition:.28s cubic-bezier(.32,.72,0,1);
+  max-height:90vh; overflow-y:auto}
+.overlay.show .modal{transform:none; opacity:1}
+.modal h3{font-size:clamp(20px,2.4vw,24px); margin-bottom:10px}
+.modal p{color:var(--text-muted); font-size:15px; margin-bottom:22px}
+.modal input{width:100%; font-family:var(--body); font-size:16px; padding:14px 15px; border-radius:13px;
+  background:var(--surface); border:1px solid var(--border); color:var(--text); margin-bottom:14px; outline:none;
+  min-height:48px}
+.modal input:focus{border-color:var(--m1)}
+.modal .btn-primary{width:100%}
+.modal-done{display:none; text-align:center}
+.modal-done .ok{width:54px;height:54px;border-radius:50%; background:var(--green-soft); display:grid; place-items:center; margin:0 auto 16px}
+.modal-done .ok svg{width:26px;height:26px;stroke:var(--green); fill:none; stroke-width:2.4}
+.modal .mut{font-size:12px; color:var(--text-faint); text-align:center}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span class="dot"></span>Life Change</div>
+    <div class="nav-links">
+      <a href="#how">Как это работает</a>
+      <a href="#wheel">Сферы жизни</a>
+      <a href="#library">База привычек</a>
+      <a href="#faq">Вопросы</a>
+    </div>
+    <button class="btn btn-primary" data-cta>Записаться</button>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap hero-grid">
+    <div class="hero">
+      <span class="eyebrow reveal">Трекер привычек, который работает</span>
+      <h1 class="reveal d1">Привычки держатся,<br>когда вы <em>не одни</em>.</h1>
+      <p class="lead reveal d2">Свои привычки, серии, прогресс. Заходите в свою комнату и начинаете — это работает уже одному. А когда захотите — позовёте друга, и появится то, чего нет в одиночку: его прогресс в реальном времени.</p>
+      <p class="lead-sub reveal d2"><strong>Один или вдвоём — как удобно.</strong> Начать можно сегодня, без напарника.</p>
+      <div class="hero-cta reveal d3">
+        <button class="btn btn-primary" data-cta>Записаться на запуск</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('how').scrollIntoView()">Как это работает</button>
+      </div>
+      <p class="hero-note reveal d3">Без рейтингов и «проигравших». Пропущенный день — нейтрально, без стыда.</p>
+    </div>
+    <div class="reveal d2">
+      <div class="phone">
+        <div class="phone-top"><span>Life Change · день 6</span><span>9:41</span></div>
+        <div class="cols">
+          <div>
+            <div class="col-head"><span class="em">🦊</span><span class="nm" style="color:var(--m1)">Макс</span><span class="streak" style="color:var(--m1)">🔥 6</span></div>
+            <div class="hcard done"><div class="lab">Отжимания</div><div class="num">42</div><div class="meta">в 8:12</div></div>
+            <div class="hcard done"><div class="lab">Контрастный душ</div><div class="num" style="font-size:18px;color:var(--green)">✓ принял</div><div class="meta">в 8:20</div></div>
+            <div class="heat"><i class="f"></i><i class="f"></i><i class="p"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+          </div>
+          <div>
+            <div class="col-head"><span class="em">🐻</span><span class="nm" style="color:var(--m3)">Лёша</span><span class="streak" style="color:var(--m3)">🔥 5</span></div>
+            <div class="hcard done pulse"><div class="lab">Отжимания</div><div class="num">38</div><div class="meta">только что</div></div>
+            <div class="hcard wait"><div class="lab">Контрастный душ</div><div class="num">—</div><div class="meta">ждём</div></div>
+            <div class="heat"><i class="f"></i><i class="p"></i><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i class="f"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="strip-in wrap reveal">
+      <span><b>Работает одному</b> — свои привычки, серии, прогресс</span>
+      <span><b>Усиливается вдвоём</b> — прогресс друга в реальном времени</span>
+      <span><b>8 сфер жизни</b> — спорт, здоровье, ум, отношения и дальше</span>
+    </div>
+  </div>
+</header>
+
+<!-- CHOICE: соло и вдвоём как равные дороги -->
+<section id="choice">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Два равных пути</span>
+      <h2>Начинаете один. Усиливаетесь вдвоём.</h2>
+      <p>Большинство трекеров заставляют выбрать: «себе» или «с кем-то». Здесь не нужно выбирать на старте. Начните прямо сейчас. Напарник появится, когда сами захотите — и точно не как условие входа.</p>
+    </div>
+    <div class="choice">
+      <div class="choice-card solo reveal">
+        <span class="badge">В одиночку</span>
+        <h3>Уже сегодня — для одного</h3>
+        <div class="sub">Полноценная база, без обязательного напарника.</div>
+        <ul>
+          <li><span class="mk">·</span>Свои привычки, своя комната, свой ритм</li>
+          <li><span class="mk">·</span>Серии дней, прогресс по каждой привычке, графики</li>
+          <li><span class="mk">·</span>База готовых привычек с пользой и инструкцией <span class="soon">Скоро</span></li>
+          <li><span class="mk">·</span>Колесо баланса жизни — видно, какая сфера проседает <span class="soon">Скоро</span></li>
+        </ul>
+        <div class="foot">Отдельный соло-онбординг — дорабатываем. Сейчас можно начать одному через обычный заход в комнату.</div>
+      </div>
+      <div class="choice-card duo reveal d1">
+        <span class="badge">Вдвоём</span>
+        <h3>Когда позовёте друга</h3>
+        <div class="sub">Появляется то, чего нет в одиночку.</div>
+        <ul>
+          <li><span class="mk">+</span>Общий экран на двоих — прогресс друг друга в одном поле</li>
+          <li><span class="mk">+</span>Реальное время — видно, что друг уже сделал сегодня</li>
+          <li><span class="mk">+</span>Мягкая подотчётность без давления и рейтингов</li>
+          <li><span class="mk">+</span>«Он уже отметил» — то, что тянет вперёд, когда тяжело</li>
+        </ul>
+        <div class="foot">Достаточно отправить другу ссылку, чтобы он зашёл в вашу комнату. Делать это сразу — не обязательно.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY / SHIFT -->
+<section id="why" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Почему трекеры забрасывают</span>
+      <h2>Дело не в количестве людей. Дело в системе.</h2>
+      <p>90% трекеров привычек заброшены за две недели. Не потому, что человек слабый. А потому, что трекер — это всё ещё стопка галочек, которая ничего не делает с пропуском, стыдом и отсутствием направления. Мы поменяли это — и в одиночку, и вдвоём.</p>
+    </div>
+    <div class="shift">
+      <div class="shift-card alone reveal">
+        <div class="tag">Обычный трекер-галочки</div>
+        <h3>Стопка галочек, которая ничего не держит</h3>
+        <ul>
+          <li><span class="mk">·</span>Пропустил день — красный крест и чувство провала</li>
+          <li><span class="mk">·</span>Сам решаешь, что отслеживать, и тонешь в выборе</li>
+          <li><span class="mk">·</span>Мотивация на старте, тишина через неделю</li>
+          <li><span class="mk">·</span>Никакого взгляда сверху — какие сферы вообще проседают</li>
+        </ul>
+      </div>
+      <div class="shift-card together reveal d1">
+        <div class="tag">Life Change</div>
+        <h3>Система, которая работает и одному, и вдвоём</h3>
+        <ul>
+          <li><span class="mk">✓</span>Пропуск нейтрален. Серый, не красный. Завтра продолжаете</li>
+          <li><span class="mk">✓</span>Готовая база привычек: выбрал — и сразу понятно, как внедрять</li>
+          <li><span class="mk">✓</span>Колесо баланса показывает, какие сферы жизни проседают</li>
+          <li><span class="mk">✓</span>А если позвали друга — его прогресс в реальном времени, без давления</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Что внутри</span>
+      <h2>Простое снаружи, продуманное внутри</h2>
+    </div>
+    <div class="feat">
+      <div class="fcard reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>Свои привычки и серии</h3>
+        <p>Создаёте комнату и ведёте свои привычки. Серии дней, тепловые карты за недели — без рейтингов и красных провалов. Работает уже одному.</p>
+      </div>
+      <div class="fcard reveal d1">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></div>
+        <h3>Прогресс, который видно</h3>
+        <p>Графики по каждой привычке. Не ради цифр — ради ощущения «я правда сдвинулся». Работает уже одному.</p>
+      </div>
+      <div class="fcard reveal d2">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>База готовых привычек <span class="soon">Скоро</span></h3>
+        <p>Не нужно придумывать с нуля. Выбираете из готовой библиотеки — у каждой привычки понятно, в чём польза и как её встроить в день без надрыва.</p>
+      </div>
+      <div class="fcard reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <h3>Колесо баланса жизни <span class="soon">Скоро</span></h3>
+        <p>Привычки распределяются по 8 сферам — спорт, здоровье, ум, финансы, отношения и другие. Видно, какая часть жизни проседает, и куда добавить.</p>
+      </div>
+      <div class="fcard reveal d1">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Парный экран <span class="with-friend">С напарником</span></h3>
+        <p>Когда позвали друга — общий экран. Каждый ведёт свои привычки, но оба в одном пространстве. Видно, кто и что сделал сегодня.</p>
+      </div>
+      <div class="fcard reveal d2">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Реальное время <span class="with-friend">С напарником</span></h3>
+        <p>Друг отметил отжимания — у вас мягко подсвечивается его карточка. Никаких криков «он тебя обошёл»: тихое ощущение, что вы делаете это вместе.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHEEL -->
+<section id="wheel" style="background:var(--bg-elevated); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft)">
+  <div class="wrap wheel-grid">
+    <div class="wheel-wrap reveal">
+      <svg id="wheel" class="wheel-svg" viewBox="0 0 320 320" aria-label="Колесо жизненного баланса"></svg>
+    </div>
+    <div class="wheel-copy reveal d1">
+      <span class="eyebrow">Не просто привычки — система</span>
+      <h3>Одна привычка тянет за собой целую сферу жизни</h3>
+      <p>Отжимания — это спорт. Ранний подъём — энергия и режим. Книга на ночь — ум. Звонок родителям — отношения. Когда вы видите жизнь как восемь сфер, становится ясно: дисциплина нужна не ради галочек, а чтобы выровнять то, что давно проседало.</p>
+      <p class="wheel-hint">Тапните по сектору — увидите, какие привычки его наполняют.</p>
+      <div class="wheel-tags" id="wheelTags"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW / STEPS -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Как начать</span>
+      <h2>Четыре шага — и вы уже в деле</h2>
+      <p>Без регистрации-марафона и онбординга на двадцать экранов. От ссылки до первой отметки — пара минут. Напарник — не обязательное условие старта.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><h3>Создаёте свою комнату</h3><p>Открываете комнату и заходите как первый участник. Это работает уже одному.</p></div>
+      <div class="step reveal d1"><div class="n">2</div><h3>Выбираете привычки</h3><p>Берёте из готовой базы или добавляете свои. Можно начать с одной — потом добавите ещё.</p></div>
+      <div class="step reveal d2"><div class="n">3</div><h3>Отмечаете каждый день</h3><p>Один тап. Серии растут, графики наполняются. Это уже работает само по себе.</p></div>
+      <div class="step optional reveal d3"><div class="n">4</div><h3>Зовёте друга <span class="opt">по желанию</span></h3><p>Когда захотите — отправляете другу ссылку. Он заходит в вашу комнату, и появляется реалтайм-прогресс друг друга. Этот шаг — не обязательный.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="library" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">База привычек <span class="soon">Скоро</span></span>
+      <h2>Не нужно гадать, с чего начать</h2>
+      <p>Готовая библиотека привычек с понятной пользой и инструкцией по внедрению. Вот как это будет выглядеть:</p>
+    </div>
+    <div class="libcard reveal">
+      <div class="lib-row"><div class="em">💧</div><div class="body"><b>Стакан воды после пробуждения</b><p>Запускает обмен веществ и будит мозг быстрее кофе. Поставьте стакан у кровати с вечера — внедряется за день.</p></div><div class="sph">Здоровье</div></div>
+      <div class="lib-row"><div class="em">🚿</div><div class="body"><b>Контрастный душ</b><p>Тренирует сосуды и даёт заряд бодрости. Начните с 15 секунд прохладной воды в конце обычного душа.</p></div><div class="sph">Тело</div></div>
+      <div class="lib-row"><div class="em">📖</div><div class="body"><b>10 страниц книги</b><p>Возвращает фокус, который отнимают ленты. Привяжите к моменту, который уже есть в дне — например, к чаю.</p></div><div class="sph">Ум</div></div>
+      <div class="lib-row"><div class="em">📵</div><div class="body"><b>Час без телефона перед сном</b><p>Возвращает сон и снижает тревогу. Поставьте телефон заряжаться в другой комнате.</p></div><div class="sph">Энергия</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES (illustrative) -->
+<section id="voices" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Зачем это людям</span>
+      <h2>Дело не в галочках. В системе, которая держит.</h2>
+    </div>
+    <div class="quotes">
+      <div class="q reveal"><p>«Начал один. Завёл свои привычки, две недели сам, потом позвал брата. Уже год.»</p><div class="who"><span class="av" style="background:var(--m1)">А</span><div><div class="nm">Антон</div><div class="rl">старт в соло, потом вдвоём</div></div></div></div>
+      <div class="q reveal d1"><p>«Главное — нет ощущения, что ты провалился. Пропустил — ну ладно, завтра дальше. Серый квадратик, а не красный крест. Мелочь, а держит.»</p><div class="who"><span class="av" style="background:var(--m3)">К</span><div><div class="nm">Катя</div><div class="rl">бег и чтение, одна</div></div></div></div>
+      <div class="q reveal d2"><p>«Увидел колесо баланса и понял, что качал только спорт, а отношения и ум стояли. Добавил пару привычек — и жизнь стала ровнее.»</p><div class="who"><span class="av" style="background:var(--m4)">Д</span><div><div class="nm">Дима</div><div class="rl">тестировал раннюю версию</div></div></div></div>
+    </div>
+    <p class="reveal" style="text-align:center; color:var(--text-faint); font-size:12px; margin-top:24px">Отзывы иллюстративные — продукт готовится к публичному запуску.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--bg-elevated); border-top:1px solid var(--border-soft)">
+  <div class="wrap" style="max-width:780px">
+    <div class="sec-head reveal" style="margin-bottom:32px"><span class="eyebrow">Вопросы</span><h2>Коротко о главном</h2></div>
+    <div id="faqList">
+      <div class="faq-item reveal"><button class="faq-q">А можно пользоваться одному?<span class="pm">+</span></button><div class="faq-a"><p>Да. Начать можно прямо сейчас в одиночку — создаёте свою комнату, добавляете привычки, ведёте серии и прогресс. Это работает уже само по себе. Напарник появляется когда и если захотите — и тогда добавляется то, чего нет в соло: общий экран и прогресс друг друга в реальном времени. Отдельный соло-онбординг (со своими текстами вместо «жду напарника») мы дорабатываем — это в статусе «Скоро».</p></div></div>
+      <div class="faq-item reveal"><button class="faq-q">Чем это отличается от обычного трекера привычек?<span class="pm">+</span></button><div class="faq-a"><p>Обычный трекер — это вы наедине с галочками. Здесь — система: готовая база привычек, колесо баланса по сферам жизни, нейтральный пропуск без красного креста. А когда позовёте друга, добавится мягкая подотчётность в реальном времени, которой нет ни в одном «соло»-трекере.</p></div></div>
+      <div class="faq-item reveal"><button class="faq-q">А если мы с другом в разном темпе?<span class="pm">+</span></button><div class="faq-a"><p>Так и задумано. У каждого свои привычки, своя серия, свой путь. Это не гонка с одним победителем — вы идёте рядом, каждый в своём ритме. Соревноваться можно, если хочется, но это не навязывается.</p></div></div>
+      <div class="faq-item reveal"><button class="faq-q">Что будет, если я пропущу день?<span class="pm">+</span></button><div class="faq-a"><p>Ничего страшного. Пропущенный день показывается нейтрально-серым, без красных крестов и чувства вины. Завтра вы просто продолжаете. Мы специально убрали из дизайна всё, что вызывает стыд — именно стыд чаще всего и заставляет людей бросать.</p></div></div>
+      <div class="faq-item reveal"><button class="faq-q">Что за «колесо баланса» и база привычек?<span class="pm">+</span></button><div class="faq-a"><p>Это то, что мы готовим к запуску. База привычек — готовая библиотека, из которой можно выбрать привычку и сразу понять, в чём её польза и как внедрить. Колесо баланса распределяет привычки по восьми сферам жизни, чтобы было видно, какая часть проседает. Обе функции появятся ближе к публичному запуску.</p></div></div>
+      <div class="faq-item reveal"><button class="faq-q">Сколько это стоит?<span class="pm">+</span></button><div class="faq-a"><p>Сейчас идёт подготовка к запуску. Оставьте email — мы напишем, когда откроем доступ, и расскажем про условия первыми. Те, кто записался заранее, узнают о старте раньше остальных.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="cta">
+  <div class="wrap">
+    <div class="final reveal">
+      <h2>Начните сегодня — один или с другом.</h2>
+      <p>Соло — чтобы вернуть привычки и системность уже сейчас. С другом — чтобы добавить общий экран и прогресс в реальном времени. Оба пути работают. Оставьте email — позовём на запуск первыми.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-cta>Записаться на запуск</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div class="brand" style="font-size:15px"><span class="dot"></span>Life Change</div>
+    <div>Трекер привычек · Готовится к запуску</div>
+  </div>
+</footer>
+
+<!-- WAITLIST MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div id="modalForm">
+      <h3>Позовём на запуск</h3>
+      <p>Оставьте email — напишем, когда откроем доступ. Без спама, только про запуск.</p>
+      <input type="email" id="email" placeholder="you@email.com" autocomplete="email" inputmode="email" />
+      <button class="btn btn-primary" id="submitEmail">Записаться</button>
+      <p class="mut" style="margin-top:14px">Нажимая, вы соглашаетесь получить одно письмо о запуске.</p>
+    </div>
+    <div class="modal-done" id="modalDone">
+      <div class="ok"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+      <h3>Вы в списке</h3>
+      <p style="margin-bottom:0">Напишем, как только откроем доступ. Можно начать прямо сейчас одному — или сразу позвать друга.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---- scroll reveal с fallback'ом для in-app браузеров без IntersectionObserver ---- */
+(function(){
+  if (typeof IntersectionObserver === 'undefined') {
+    document.documentElement.classList.add('no-io');
+    return;
+  }
+  try {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.14});
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  } catch(err) {
+    document.documentElement.classList.add('no-io');
+  }
+})();
+
+/* ---- life balance wheel ---- */
+var segments=[
+  {label:'Спорт',  color:'#E0A458', emoji:'💪', habits:['Отжимания','Подтягивания','10 000 шагов','Зарядка утром']},
+  {label:'Здоровье',color:'#7FA86B', emoji:'🍎', habits:['Стакан воды','Овощи в каждый приём','Витамин D','Сон 8 часов']},
+  {label:'Ум',     color:'#8AA7C9', emoji:'📖', habits:['10 страниц книги','Новое слово языка','Без ленты до обеда','Дневник']},
+  {label:'Энергия',color:'#A89BC6', emoji:'⚡', habits:['Ранний подъём','Час без телефона','Прогулка днём','Дыхание 5 минут']},
+  {label:'Отношения',color:'#C98499', emoji:'❤️', habits:['Звонок родителям','Без телефона за ужином','Спросить «как ты»','Свидание раз в неделю']},
+  {label:'Финансы',color:'#C98A3E', emoji:'💰', habits:['Записать траты','Отложить процент','Без импульсных покупок','15 минут на учёбу о деньгах']},
+  {label:'Дело',   color:'#5E7C8C', emoji:'🎯', habits:['Один важный таск с утра','Без соцсетей в работе','Пройти урок навыка','Подвести итог дня']},
+  {label:'Дух',    color:'#D9A441', emoji:'🧘', habits:['Медитация 10 минут','Три благодарности','Время на природе','Минута тишины']}
+];
+var svg=document.getElementById('wheel');
+var cx=160,cy=160,rOuter=130,rInner=46,n=segments.length, NS='http://www.w3.org/2000/svg';
+function pt(a,r){return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+segments.forEach(function(s,i){
+  var a0=(i/n)*2*Math.PI - Math.PI/2, a1=((i+1)/n)*2*Math.PI - Math.PI/2;
+  var p0=pt(a0,rOuter), p1=pt(a1,rOuter), p2=pt(a1,rInner), p3=pt(a0,rInner);
+  var path=document.createElementNS(NS,'path');
+  path.setAttribute('d','M'+p0[0]+' '+p0[1]+' A'+rOuter+' '+rOuter+' 0 0 1 '+p1[0]+' '+p1[1]+' L'+p2[0]+' '+p2[1]+' A'+rInner+' '+rInner+' 0 0 0 '+p3[0]+' '+p3[1]+' Z');
+  path.setAttribute('fill',s.color); path.setAttribute('fill-opacity','.82');
+  path.setAttribute('stroke','#14110E'); path.setAttribute('stroke-width','2');
+  path.setAttribute('class','wheel-seg'); path.dataset.i=i;
+  svg.appendChild(path);
+  var am=(a0+a1)/2, lp=pt(am,(rOuter+rInner)/2+8);
+  var t=document.createElementNS(NS,'text');
+  t.setAttribute('x',lp[0]); t.setAttribute('y',lp[1]+5); t.setAttribute('text-anchor','middle');
+  t.setAttribute('font-size','17'); t.setAttribute('pointer-events','none');
+  t.textContent=s.emoji; svg.appendChild(t);
+});
+var cTxt=document.createElementNS(NS,'text');
+cTxt.setAttribute('x',cx);cTxt.setAttribute('y',cy+5);cTxt.setAttribute('text-anchor','middle');
+cTxt.setAttribute('fill','#A99E8C');cTxt.setAttribute('font-size','12');cTxt.setAttribute('font-family',"'Onest',sans-serif");
+cTxt.textContent='8 сфер'; svg.appendChild(cTxt);
+var tagsBox=document.getElementById('wheelTags');
+function showSphere(i){
+  var s=segments[i];
+  tagsBox.innerHTML='<span class="active" style="border-color:'+s.color+';color:#F2EBDF">'+s.emoji+' '+s.label+'</span>'+
+    s.habits.map(function(h){return '<span>'+h+'</span>';}).join('');
+}
+showSphere(0);
+/* На мобильном hover не срабатывает — используем pointerdown/click + touchstart для надёжности */
+svg.querySelectorAll('.wheel-seg').forEach(function(seg){
+  function go(){ showSphere(+seg.dataset.i); }
+  seg.addEventListener('mouseenter', go);
+  seg.addEventListener('click', go);
+  seg.addEventListener('touchstart', function(e){ go(); }, {passive:true});
+});
+
+/* ---- faq ---- */
+document.querySelectorAll('.faq-q').forEach(function(q){
+  q.addEventListener('click',function(){
+    var item=q.parentElement, a=item.querySelector('.faq-a');
+    var open=item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(function(o){o.classList.remove('open'); o.querySelector('.faq-a').style.maxHeight=null;});
+    if(!open){ item.classList.add('open'); a.style.maxHeight=a.scrollHeight+'px'; }
+  });
+});
+
+/* ---- waitlist modal (заглушка — реальную отправку email подключаем позже) ---- */
+var overlay=document.getElementById('overlay');
+function openModal(){ overlay.classList.add('show'); setTimeout(function(){document.getElementById('email').focus();},120); }
+function closeModal(){ overlay.classList.remove('show'); }
+document.querySelectorAll('[data-cta]').forEach(function(b){ b.addEventListener('click',openModal); });
+overlay.addEventListener('click',function(e){ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+document.getElementById('submitEmail').addEventListener('click',function(){
+  var v=document.getElementById('email').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ document.getElementById('email').style.borderColor='var(--warn)'; return; }
+  /* TODO: здесь позже будет реальная отправка email на бэкенд/сервис рассылок.
+     Сейчас заглушка — данные никуда не уходят. */
+  document.getElementById('modalForm').style.display='none';
+  document.getElementById('modalDone').style.display='block';
+});
+</script>
+</body>
+</html>
